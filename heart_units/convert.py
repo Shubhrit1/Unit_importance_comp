@@ -26,12 +26,12 @@ def post_fix_metrics(
     before = np.asarray(original, dtype=float)[rows]
     after = np.asarray(fixed, dtype=float)[rows]
     corrupted = np.asarray(mask, dtype=bool)[rows]
-    restored = np.isclose(after, before, rtol=1e-5, atol=1e-4)
+    restored = np.isclose(after, before, rtol=1e-5, atol=1e-4, equal_nan=True)
     abs_err = np.abs(after - before)
     clean = ~corrupted
     return {
-        "post_fix_mae": float(np.mean(abs_err)),
-        "post_fix_mae_corrupted": float(np.mean(abs_err[corrupted])) if corrupted.any() else np.nan,
+        "post_fix_mae": float(np.nanmean(abs_err)),
+        "post_fix_mae_corrupted": float(np.nanmean(abs_err[corrupted])) if corrupted.any() else np.nan,
         "post_fix_residual_rate": float(np.mean(~restored[corrupted])) if corrupted.any() else np.nan,
         "post_fix_false_change_rate": float(np.mean(~restored[clean])) if clean.any() else np.nan,
     }
